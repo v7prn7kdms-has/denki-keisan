@@ -77,5 +77,18 @@
       "caution": "計算値は目安です。家電の実際の消費電力や使用環境で変わります。"
     },
     "facts_key": "[[\"機種\", \"容量\", \"定格出力\", \"スマートフォンの充電回数\", \"ノートPCの充電回数\"], [[\"Jackery ポータブル電源 500 New\", \"512Wh\", \"500W\", \"約29回\", \"約7回\"], [\"BLUETTI EB3A\", \"268.8Wh\", \"600W\", \"約15回\", \"約4回\"], [\"EcoFlow RIVER 3 (230)\", \"230Wh\", \"300W\", \"約13回\", \"約3回\"]], null]"
+  },
+  {
+    "slug": "charge-speed",
+    "title": "充電の速さを比較：コンセントから1分あたり何Wh貯まる？",
+    "date": "2026-11-23",
+    "text": {
+      "points": [
+        "この比較で最も大きい値はAnker Solix C2000 Gen 2 Portable Power Stationの約20.7Wh/分です。",
+        "最も小さい値はEcoFlow DELTA 3 Classicの約17.1Wh/分です。"
+      ],
+      "caution": "計算値は目安です。家電の実際の消費電力や使用環境で変わります。"
+    },
+    "facts_key": "[[\"機種\", \"容量\", \"AC満充電の時間\", \"1分あたりの充電量\"], [[\"Anker Solix C2000 Gen 2 Portable Power Station\", \"2048Wh\", \"約99分\", \"約20.7Wh/分\"], [\"EcoFlow DELTA 3 Max（2048Wh）\", \"2048Wh\", \"約108分\", \"約19.0Wh/分\"], [\"Jackery ポータブル電源 2000 New V2\", \"2048Wh\", \"約108分\", \"約19.0Wh/分\"], [\"Anker Solix C1000 Gen 2 Portable Power Station\", \"1024Wh\", \"約60分\", \"約17.1Wh/分\"], [\"EcoFlow DELTA 3 Classic\", \"1024Wh\", \"約60分\", \"約17.1Wh/分\"]], null]"
   }
 ]
