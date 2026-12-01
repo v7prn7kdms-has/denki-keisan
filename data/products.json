@@ -14,7 +14,10 @@
     "ac_full_charge_min": 60,
     "note": "満充電は通常モード約60分（超急速モードは54分）",
     "source_url": "https://www.ankerjapan.com/products/a1763",
-    "verified_on": "2026-11-05"
+    "verified_on": "2026-11-05",
+    "solar_max_w": null,
+    "solar_full_charge_min": 108,
+    "solar_note": "ソーラー満充電は公式の「最短約1.8時間」を分に換算（最大入力は未確認）"
   },
   {
     "id": "jackery-1000-new-v3",
@@ -31,7 +34,9 @@
     "ac_full_charge_min": null,
     "note": null,
     "source_url": "https://www.jackery.jp/blogs/news/jackery-news20260724",
-    "verified_on": "2026-11-05"
+    "verified_on": "2026-11-05",
+    "solar_max_w": null,
+    "solar_full_charge_min": null
   },
   {
     "id": "jackery-500-new",
@@ -48,7 +53,9 @@
     "ac_full_charge_min": null,
     "note": null,
     "source_url": "https://www.jackery.jp/products/explorer-500-new",
-    "verified_on": "2026-11-05"
+    "verified_on": "2026-11-05",
+    "solar_max_w": null,
+    "solar_full_charge_min": null
   },
   {
     "id": "ecoflow-delta-3-classic",
@@ -65,7 +72,9 @@
     "ac_full_charge_min": 60,
     "note": "X-Boostは電圧を下げて動かす機能のため、定格の比較には含めていません",
     "source_url": "https://jp.ecoflow.com/products/delta-3-classic",
-    "verified_on": "2026-11-05"
+    "verified_on": "2026-11-05",
+    "solar_max_w": 500,
+    "solar_full_charge_min": 150
   },
   {
     "id": "bluetti-ac180",
@@ -82,7 +91,10 @@
     "ac_full_charge_min": null,
     "note": "公式情報に重量の記載差があるため、重い方の約17kgを採用",
     "source_url": "https://www.bluetti.jp/products/bluetti-ac180",
-    "verified_on": "2026-11-05"
+    "verified_on": "2026-11-05",
+    "solar_max_w": 500,
+    "solar_full_charge_min": 180,
+    "solar_note": "ソーラー満充電は公式の「晴れた日は3時間」を分に換算"
   },
   {
     "id": "bluetti-eb3a",
@@ -99,7 +111,9 @@
     "ac_full_charge_min": null,
     "note": null,
     "source_url": "https://www.bluetti.jp/products/bluetti-eb3a",
-    "verified_on": "2026-11-07"
+    "verified_on": "2026-11-07",
+    "solar_max_w": null,
+    "solar_full_charge_min": null
   },
   {
     "id": "ecoflow-river-3",
@@ -116,7 +130,10 @@
     "ac_full_charge_min": null,
     "note": "公式情報に245Whの記載もあるため、少ない方の230Whで計算しています",
     "source_url": "https://jp.ecoflow.com/products/river-3-portable-power-station",
-    "verified_on": "2026-11-07"
+    "verified_on": "2026-11-07",
+    "solar_max_w": 110,
+    "solar_full_charge_min": 156,
+    "solar_note": "ソーラー満充電は公式の「最短2.6時間」を分に換算"
   },
   {
     "id": "anker-c2000-gen2",
@@ -133,7 +150,9 @@
     "ac_full_charge_min": 99,
     "note": "重量は販売ページの約18.9kgを採用（取扱説明書には本体のみ約15.3kgの記載あり）",
     "source_url": "https://www.ankerjapan.com/products/a1783",
-    "verified_on": "2026-11-07"
+    "verified_on": "2026-11-07",
+    "solar_max_w": null,
+    "solar_full_charge_min": null
   },
   {
     "id": "ecoflow-delta-3-max",
@@ -150,7 +169,9 @@
     "ac_full_charge_min": 108,
     "note": "DELTA 3 Max Plus（定格3,000W）とは別の機種です",
     "source_url": "https://jp.ecoflow.com/products/delta-3-max-portable-power-station",
-    "verified_on": "2026-11-07"
+    "verified_on": "2026-11-07",
+    "solar_max_w": null,
+    "solar_full_charge_min": null
   },
   {
     "id": "jackery-2000-new-v2",
@@ -167,6 +188,9 @@
     "ac_full_charge_min": 108,
     "note": "満充電時間は公式の「最速1.8時間」を分に換算",
     "source_url": "https://www.jackery.jp/products/explorer-2000-new",
-    "verified_on": "2026-11-07"
+    "verified_on": "2026-11-07",
+    "solar_max_w": 400,
+    "solar_full_charge_min": 360,
+    "solar_note": "ソーラー満充電は公式の「6時間」を分に換算"
   }
 ]

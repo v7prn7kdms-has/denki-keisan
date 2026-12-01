@@ -89,25 +89,73 @@ def _lifetime(topic, products, appliances):
     }
 
 
+def _load(appliance, amount):
+    """消費電力×時間か、電池容量×充電回数で、1回分の使い方を表す。"""
+    if "battery_wh" in appliance:
+        return f'1回{appliance["battery_wh"]}Wh', f"{amount}回", appliance["battery_wh"] * amount
+    return f'{appliance["avg_w"]}W', f"{amount}時間", appliance["avg_w"] * amount
+
+
 def _scenario(topic, products, appliances):
-    loads = [(appliances[k], h) for k, h in topic["loads"]]
-    need = sum(a["avg_w"] * h for a, h in loads)
+    unit = topic.get("unit", "日")
+    loads = [(appliances[k], *_load(appliances[k], n)) for k, n in topic["loads"]]
+    need = sum(e for *_, e in loads)
     days = lambda p: usable_wh(p) / need
     rows = sorted(products, key=lambda p: -days(p))
-    detail = "、".join(f'{a["name"]}{a["avg_w"]}W×{h}時間' for a, h in loads)
+    detail = "、".join(f'{a["name"]}{rate}×{amount}' for a, rate, amount, _ in loads)
     breakdown = {
-        "headers": ["家電", "消費電力の目安", "1日の使用時間", "1日の電力量", "割合"],
-        "rows": [[a["name"], f'{a["avg_w"]}W', f"{h}時間", f'{a["avg_w"] * h}Wh', f'{a["avg_w"] * h / need:.0%}']
-                 for a, h in loads] + [["合計", "", "", f"{need}Wh", "100%"]],
+        "title": f"1{unit}に使う電力量の内訳",
+        "headers": ["家電", "消費の目安", f"1{unit}の使用量", f"1{unit}の電力量", "割合"],
+        "rows": [[a["name"], rate, amount, f"{e}Wh", f"{e / need:.0%}"] for a, rate, amount, e in loads]
+                + [["合計", "", "", f"{need}Wh", "100%"]],
     }
     return {
         "breakdown": breakdown,
-        "headers": ["機種", "容量", "使える電力量の目安", "持つ日数の目安"],
-        "rows": [[label(p), wh(p["capacity_wh"]), f"{usable_wh(p):.0f}Wh", f"約{days(p):.1f}日"] for p in rows],
+        "headers": ["機種", "容量", "使える電力量の目安", f"持つ{unit}数の目安"],
+        "rows": [[label(p), wh(p["capacity_wh"]), f"{usable_wh(p):.0f}Wh", f"約{days(p):.1f}{unit}"] for p in rows],
         "products": rows,
-        "best": (label(rows[0]), f"約{days(rows[0]):.1f}日"),
-        "worst": (label(rows[-1]), f"約{days(rows[-1]):.1f}日"),
-        "assumption": f"1日の使用量は{detail}で合計{need}Whと仮定し、使える電力量は容量の{USABLE_RATIO:.0%}としています。",
+        "best": (label(rows[0]), f"約{days(rows[0]):.1f}{unit}") if rows else None,
+        "worst": (label(rows[-1]), f"約{days(rows[-1]):.1f}{unit}") if rows else None,
+        "assumption": f"1{unit}の使用量は{detail}で合計{need}Whと仮定し、使える電力量は容量の{USABLE_RATIO:.0%}としています。",
+    }
+
+
+def _matrix(topic, products, appliances):
+    items = [appliances[k] for k in topic["appliances"]]
+    rows = sorted(products, key=lambda p: -p["ac_output_w"])
+    ok = lambda p, a: p["ac_output_w"] >= a["peak_w"]
+    all_ok = [p for p in rows if all(ok(p, a) for a in items)]
+    return {
+        "headers": ["機種", "定格出力"] + [f'{a["name"]}（{a["peak_w"]}W）' for a in items],
+        "rows": [[label(p), f'{p["ac_output_w"]}W'] + ["○" if ok(p, a) else "×" for a in items] for p in rows],
+        "products": rows,
+        "best": None,
+        "worst": None,
+        "notes": [f"表の家電すべてが定格出力の範囲に収まるのは{len(all_ok)}機種です。",
+                  f'消費電力が最も大きい{items[-1]["name"]}（{items[-1]["peak_w"]}W）でも、定格出力が{rows[0]["ac_output_w"]}Wの機種なら範囲内です。'],
+        "assumption": "○は定格出力が家電の消費電力以上であることを示します。家電の消費電力は"
+                      + "、".join(f'{a["name"]}{a["peak_w"]}W' for a in items)
+                      + "と仮定しています。同時に使う場合は合計で判断し、実際の家電の銘板を確認してください。",
+    }
+
+
+def _solar(topic, products, appliances):
+    daily = topic["panel_w"] * topic["sun_hours"] * (1 - topic["panel_loss"])
+    known = sorted((p for p in products if p.get("solar_full_charge_min")), key=lambda p: p["solar_full_charge_min"])
+    days = lambda p: p["capacity_wh"] / daily
+    return {
+        "headers": ["機種", "容量", "最大ソーラー入力", "公称の満充電時間", f'{topic["panel_w"]}Wパネル1枚での目安'],
+        "rows": [[label(p), wh(p["capacity_wh"]), f'{p["solar_max_w"]}W' if p["solar_max_w"] else "未確認",
+                  f'約{p["solar_full_charge_min"]}分', f"約{days(p):.1f}日"] for p in known],
+        "products": known,
+        "best": (label(known[0]), f'約{known[0]["solar_full_charge_min"]}分') if known else None,
+        "worst": (label(known[-1]), f'約{known[-1]["solar_full_charge_min"]}分') if known else None,
+        "best_phrase": "公称の満充電時間が最も短い",
+        "worst_phrase": "最も長い",
+        "notes": [f"{topic['panel_w']}Wパネル1枚の発電量を1日約{daily:.0f}Whとすると、容量が大きい機種ほど満充電に日数がかかります。"],
+        "assumption": f'公称の満充電時間は、最大入力に見合う枚数のパネルを快晴時に使った場合のメーカー公表値です。'
+                      f'{topic["panel_w"]}Wパネル1枚の目安は、日照を1日{topic["sun_hours"]}時間相当、'
+                      f'配線や変換のロスを{topic["panel_loss"]:.0%}と仮定した試算です。公表値がある機種のみ掲載しています。',
     }
 
 
@@ -170,7 +218,7 @@ def _classes(topic, products, appliances):
 
 KINDS = {"runtime": _runtime, "capability": _capability, "density": _density,
          "lifetime": _lifetime, "scenario": _scenario, "charges": _charges,
-         "charge_speed": _charge_speed, "classes": _classes}
+         "charge_speed": _charge_speed, "classes": _classes, "matrix": _matrix, "solar": _solar}
 
 
 def analyze(topic, products, appliances):

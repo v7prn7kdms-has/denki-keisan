@@ -64,11 +64,11 @@ def article(cfg, topic, analysis, text, published_on):
         f'<li>{escape(p["brand"])} {escape(p["model"])}：'
         + (f'<a rel="sponsored nofollow" href="{escape(amazon_url(p, cfg["tag"]))}">Amazonで見る</a>' if cfg["tag"] else "")
         + f'（<a href="{escape(p["source_url"])}">公式情報</a>、{p["verified_on"]}確認）'
-        + (f'<br><small>{escape(p["note"])}</small>' if p.get("note") else "") + "</li>"
+        + "".join(f'<br><small>{escape(p[k])}</small>' for k in ("note", "solar_note") if p.get(k)) + "</li>"
         for p in analysis["products"])
     points = "".join(f"<li>{escape(t)}</li>" for t in text["points"])
     extra = analysis.get("breakdown")
-    breakdown = f'<h2>1日に使う電力量の内訳</h2>{table(extra["headers"], extra["rows"])}' if extra else ""
+    breakdown = f'<h2>{escape(extra["title"])}</h2>{table(extra["headers"], extra["rows"])}' if extra else ""
     body = f"""<article><h1>{escape(topic["title"])}</h1><p>{escape(topic["lead"])}</p>{breakdown}
 <h2>計算結果</h2>{table(analysis["headers"], analysis["rows"])}
 <p><small>{escape(analysis["assumption"])}</small></p>

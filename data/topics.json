@@ -68,5 +68,50 @@
     "kind": "classes",
     "title": "容量帯で選ぶ：小型・1kWh・2kWhクラスの違い",
     "lead": "容量帯ごとに、出力、重さ、停電時の使用時間の目安がどう変わるかをまとめました。"
+  },
+  {
+    "slug": "appliance-matrix",
+    "kind": "matrix",
+    "appliances": [
+      "fan",
+      "blanket",
+      "dryer",
+      "kettle",
+      "microwave",
+      "ih"
+    ],
+    "title": "家電別の対応表：ケトル・電子レンジ・IHはどの機種で使える？",
+    "lead": "よく使う家電6種類について、各機種の定格出力の範囲で使えるかを一覧にしました。"
+  },
+  {
+    "slug": "solar-charging",
+    "kind": "solar",
+    "panel_w": 100,
+    "sun_hours": 3,
+    "panel_loss": 0.3,
+    "title": "ソーラーだけで満充電まで何日？公称値と100Wパネル1枚の試算",
+    "lead": "停電が長引いたときに太陽光でどこまで充電できるかを、公式の公表値と試算で比べました。"
+  },
+  {
+    "slug": "car-camping-night",
+    "kind": "scenario",
+    "max_wh": 1200,
+    "loads": [
+      [
+        "blanket",
+        8
+      ],
+      [
+        "led",
+        4
+      ],
+      [
+        "phone",
+        2
+      ]
+    ],
+    "title": "車中泊の一晩に必要な電力量は？電気毛布を使って何晩持つか",
+    "lead": "冬の車中泊で電気毛布、照明、スマホの充電を使った場合に、1200Wh以下の機種で何晩持つかを試算しました。",
+    "unit": "晩"
   }
 ]

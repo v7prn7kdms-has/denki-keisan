@@ -24,8 +24,13 @@ SYSTEM = (
 def fallback(analysis):
     points = []
     if analysis["best"]:
-        points.append(f'この比較で最も大きい値は{analysis["best"][0]}の{analysis["best"][1]}です。')
-        points.append(f'最も小さい値は{analysis["worst"][0]}の{analysis["worst"][1]}です。')
+        best = analysis.get("best_phrase", "この比較で最も大きい値")
+        worst = analysis.get("worst_phrase", "最も小さい値")
+        points.append(f'{best}のは{analysis["best"][0]}の{analysis["best"][1]}です。' if "best_phrase" in analysis
+                      else f'{best}は{analysis["best"][0]}の{analysis["best"][1]}です。')
+        points.append(f'{worst}のは{analysis["worst"][0]}の{analysis["worst"][1]}です。' if "worst_phrase" in analysis
+                      else f'{worst}は{analysis["worst"][0]}の{analysis["worst"][1]}です。')
+    points += analysis.get("notes", [])
     if not points:
         points.append(f'この表には{len(analysis["rows"])}つの区分を掲載しています。区分ごとの違いを用途に合わせて比べてください。')
     if "count_ok" in analysis:
@@ -40,7 +45,7 @@ def numbers_allowed(text, analysis):
 
 
 def analysis_facts(analysis):
-    return {k: analysis.get(k) for k in ("breakdown", "headers", "rows", "assumption", "best", "worst", "count_ok")}
+    return {k: analysis.get(k) for k in ("breakdown", "headers", "rows", "assumption", "best", "worst", "count_ok", "notes")}
 
 
 def ask_claude(topic, analysis, client=None):

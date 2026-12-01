@@ -62,6 +62,32 @@ class AnalysisTest(unittest.TestCase):
         self.assertEqual(a["breakdown"]["rows"][-1][3], "1026Wh")  # 34*24 + 10*6 + 50*3
         self.assertTrue(all(p["capacity_wh"] >= 1000 for p in a["products"]))
 
+    def test_matrix_marks_by_rated_output(self):
+        _, a = result("appliance-matrix")
+        river = next(r for r in a["rows"] if r[0].startswith("EcoFlow RIVER 3"))
+        self.assertEqual(river[2:], ["○", "○", "×", "×", "×", "×"])  # 300W
+        self.assertIn("7機種", a["notes"][0])  # 定格1400W以上: 1kWh級4機種 + 2kWh級3機種
+        self.assertTrue(commentary.numbers_allowed(commentary.fallback(a)["points"][0], a))
+
+    def test_solar_skips_unpublished_values(self):
+        _, a = result("solar-charging")
+        self.assertEqual(len(a["rows"]), 5)
+        self.assertIn("未確認", [r[2] for r in a["rows"]])
+        self.assertEqual(a["rows"][-1][4], "約9.8日")  # 2048Wh / (100W*3h*0.7)
+
+    def test_solar_text_says_shortest(self):
+        _, a = result("solar-charging")
+        first = commentary.fallback(a)["points"][0]
+        self.assertTrue(first.startswith("公称の満充電時間が最も短いのは"))
+        self.assertIn("約108分", first)
+
+    def test_scenario_counts_charges(self):
+        _, a = result("car-camping-night")
+        self.assertEqual(a["breakdown"]["rows"][2][1:4], ["1回15Wh", "2回", "30Wh"])
+        self.assertEqual(a["breakdown"]["rows"][-1][3], "470Wh")  # 50*8 + 10*4 + 15*2
+        self.assertTrue(all(p["capacity_wh"] <= 1200 for p in a["products"]))
+        self.assertEqual(a["breakdown"]["title"], "1晩に使う電力量の内訳")
+
     def test_decimal_capacity_is_not_rounded(self):
         _, a = result("small-class-charges")
         self.assertIn("268.8Wh", [r[1] for r in a["rows"]])
